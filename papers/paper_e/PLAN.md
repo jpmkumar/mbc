@@ -48,10 +48,11 @@ file count and SHA-256 of each archive. Raw data stay out of git.
 
 ### Day 5 — splits
 
-Use the official BUS-BRA `5-fold-cv.csv` (verified 11 Dec: 0 patients split across
-test folds). `papers/paper_e/scripts/check_busbra_folds.py` confirms the `valid_k`
-inner splits are patient-grouped too, and writes their SHA-256; only if they are not
-does it draw a patient-grouped 15% inner split with seed 2026.
+Use the official BUS-BRA test folds (`kFold`; verified 11 Dec: 0 patients split).
+The official `valid_k` inner splits are NOT patient-grouped (201–216 patients on both
+sides per fold), so `papers/paper_e/scripts/check_busbra_folds.py` draws a
+patient-grouped, stratified 15% inner validation set per fold (seed 2026) and writes
+`papers/paper_e/data/splits/busbra_folds.csv` + SHA-256.
 
 ## Week 2 — development-internal pilot (BUS-BRA only)
 

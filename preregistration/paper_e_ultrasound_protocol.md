@@ -121,10 +121,13 @@ external cohort and reported.
 BUS-BRA: the dataset authors' official five-fold partition (`5-fold-cv.csv`,
 column `kFold`) is used unchanged. Verified on download: no patient (`Case`) is
 split across test folds; test folds hold 376, 385, 366, 365 and 383 images. The
-official inner split for each fold (`valid_k` = 0, about 300 images; 1 = training;
-empty = that fold's test images) is used only for early stopping, provided it is
-also patient-grouped (checked before lock; if not, a patient-grouped 15% inner split
-is drawn with seed 2026 and recorded). The SHA-256 of `5-fold-cv.csv` and
+official inner split (`valid_k`) is **not** used: on download it placed 201–216
+patients per fold in both its training and validation parts (images from the same
+patient on both sides), which would make early stopping leak. Instead, within each
+fold's training patients, a patient-grouped, label-stratified 15% inner validation
+set is drawn once with seed 2026 (`check_busbra_folds.py`), written to
+`papers/paper_e/data/splits/busbra_folds.csv`, hashed into the lock file, and
+loaded, never regenerated. The SHA-256 of `5-fold-cv.csv` and
 `bus_data.csv` enter the lock file. Using the published partition rather than one of
 our own removes a design choice and allows comparison with other BUS-BRA studies. The **final model for external
 scoring** of each head and seed is refit on all BUS-BRA patients with the locked
