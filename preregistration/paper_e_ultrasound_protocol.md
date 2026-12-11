@@ -85,7 +85,7 @@ encoder, so the features are not shaped for any head.
 
 | Role | Cohort | Source | Licence | Unit of analysis |
 |---|---|---|---|---|
-| Development | **BUS-BRA** — 1,875 images, 1,064 patients (Brazil), biopsy-proven, BI-RADS 2–5; four scanners | Gómez-Flores et al., *Med Phys* 2024, doi:10.1002/mp.16812; Zenodo doi:10.5281/zenodo.8231412 | CC BY 4.0 | Patient (grouped splits) |
+| Development | **BUS-BRA** — 1,875 images, 1,064 patients (Brazil); 722 benign / 342 malignant patients (1,268 / 607 images), histology-labelled, no patient with mixed pathology; BI-RADS 2–5; four scanners (GE Logiq 7: 902, GE Logiq 5: 809, Toshiba Aplio 300: 139, U-Systems: 25 images) | Gómez-Flores et al., *Med Phys* 2024, doi:10.1002/mp.16812; Zenodo doi:10.5281/zenodo.8231412 (verified on download, 11 Dec 2026) | Permissive (MIT-style) licence in the archive, citation of the dataset article required; Zenodo lists CC BY 4.0 | Patient (grouped splits) |
 | **Primary external** | **BrEaST** (BrEaST-Lesions_USG) — 256 patients, one scan each (Poland, 2019–2022); 154 benign, 98 malignant, 4 normal; 197 biopsy-confirmed, 55 by follow-up; four scanner models | Pawłowska et al., *Sci Data* 2024; The Cancer Imaging Archive | CC BY 4.0 | Patient (= image) |
 | Secondary external | **BUSI** — 780 images, 600 patients (Egypt, 2018), GE LOGIQ E9 | Al-Dhabyani et al., *Data in Brief* 2020; doi:10.1016/j.dib.2019.104863 | No licence stated for images — confirm terms on the download page before use | Image (no patient IDs) |
 | Stress set | **BUS-UCLM** — 683 images, 38 patients (Spain, 2022–2023), Siemens ACUSON S2000; 174 benign, 90 malignant, 419 normal images | Mendeley Data doi:10.17632/7fvgj4jsp7.3 | CC BY 4.0 | Patient (clustered) |
@@ -118,10 +118,15 @@ external cohort and reported.
 
 ## 3. Development splits
 
-BUS-BRA: five-fold patient-grouped, label-stratified cross-validation; fold
-membership is generated once with seed 2026, hashed into the lock file, and loaded,
-never regenerated. Within each training fold, 15% of patients (grouped) form the
-inner validation set used only for early stopping. The **final model for external
+BUS-BRA: the dataset authors' official five-fold partition (`5-fold-cv.csv`,
+column `kFold`) is used unchanged. Verified on download: no patient (`Case`) is
+split across test folds; test folds hold 376, 385, 366, 365 and 383 images. The
+official inner split for each fold (`valid_k` = 0, about 300 images; 1 = training;
+empty = that fold's test images) is used only for early stopping, provided it is
+also patient-grouped (checked before lock; if not, a patient-grouped 15% inner split
+is drawn with seed 2026 and recorded). The SHA-256 of `5-fold-cv.csv` and
+`bus_data.csv` enter the lock file. Using the published partition rather than one of
+our own removes a design choice and allows comparison with other BUS-BRA studies. The **final model for external
 scoring** of each head and seed is refit on all BUS-BRA patients with the locked
 hyperparameters and the median early-stopping epoch from the five folds.
 
@@ -232,4 +237,4 @@ run time per arm. The pilot results are disclosed in the paper as development-in
 
 ## Amendments
 
-None yet.
+None yet (pre-lock drafting changes are tracked in git).
