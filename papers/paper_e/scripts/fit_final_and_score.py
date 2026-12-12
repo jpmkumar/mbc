@@ -151,11 +151,8 @@ def main():
     if "busbra" not in a.cohorts:
         a.cohorts = ["busbra"] + a.cohorts
     if set(a.cohorts) & EXTERNAL:
-        if not LOCK.exists():
-            sys.exit("refusing to score external cohorts: preregistration/paper_e_lock.json does not exist")
-        lock = json.loads(LOCK.read_text())
-        if lock.get("status") != "LOCKED":
-            sys.exit("refusing to score external cohorts: lock status is not LOCKED")
+        import paper_e_lock
+        paper_e_lock.require_locked()   # status LOCKED and every locked file unchanged
     out = ROOT / a.out
     (out / "preds").mkdir(parents=True, exist_ok=True)
     epochs = refit_epochs(ROOT / a.pilot_runs)

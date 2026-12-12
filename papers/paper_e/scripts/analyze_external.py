@@ -136,14 +136,10 @@ def contrast(df, a, b, rng, delta=DELTA):
     l90, u90 = np.quantile(bd, [0.05, 0.95]); l95, u95 = np.quantile(bd, [0.025, 0.975])
     p_tost = float(max(np.mean(bd <= -delta), np.mean(bd >= delta)))
     p_two = float(min(1.0, 2 * min(np.mean(bd <= 0), np.mean(bd >= 0))))
-    if -delta < l90 and u90 < delta:
-        dec = "equivalent"
-    elif u95 < 0:
-        dec = "inferior"
-    elif l95 > 0:
-        dec = "superior"
-    else:
-        dec = "inconclusive"
+    eq = -delta < l90 and u90 < delta
+    diff = "inferior" if u95 < 0 else "superior" if l95 > 0 else None
+    dec = (f"equivalent ({diff}, within margin)" if eq and diff else
+           "equivalent" if eq else diff or "inconclusive")
     return dict(a=a, b=b, delta_auroc=est, ci90=[float(l90), float(u90)], ci95=[float(l95), float(u95)],
                 p_tost=p_tost, p_two_sided=p_two, decision_unadjusted=dec, n=len(df), n_boot=len(bd))
 
@@ -183,8 +179,9 @@ def main():
     ap.add_argument("--seed", type=int, default=2026)
     a = ap.parse_args()
     if not a.dry_run:
-        if not LOCK.exists() or json.loads(LOCK.read_text()).get("status") != "LOCKED":
-            sys.exit("refusing to read external labels: protocol not LOCKED (preregistration/paper_e_lock.json)")
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import paper_e_lock
+        paper_e_lock.require_locked()   # status LOCKED and every locked file unchanged
     out = ROOT / (a.out or ("papers/paper_e/results/analysis_dryrun" if a.dry_run else "papers/paper_e/results/analysis"))
     out.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(a.seed)
@@ -247,11 +244,12 @@ def main():
                 C.loc[i, adj] = v
     # Holm-adjusted decision (section 8)
     def adj_dec(r):
-        if r.p_tost_holm < 0.05:
-            return "equivalent"
-        if r.p_two_holm < 0.05:
-            return "superior" if r.delta_auroc > 0 else "inferior"
-        return "inconclusive"
+        # equivalence and a difference can both hold (a real but sub-margin difference); report both
+        eq = r.p_tost_holm < 0.05
+        diff = ("superior" if r.delta_auroc > 0 else "inferior") if r.p_two_holm < 0.05 else None
+        if eq and diff:
+            return f"equivalent ({diff}, within margin)"
+        return "equivalent" if eq else diff or "inconclusive"
     C["decision_holm"] = C.apply(adj_dec, axis=1)
     M.to_csv(out / "metrics.csv", index=False)
     C.to_json(out / "contrasts.json", orient="records", indent=1)

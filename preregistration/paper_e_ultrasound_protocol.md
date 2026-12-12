@@ -212,17 +212,24 @@ regime W and (b) region-of-interest regime R.
 5. Internal (BUS-BRA out-of-fold) AUROC, reported to show the internal-to-external drop.
 6. Quantum kernel: ΔAUROC(H-QK − H-RBF) and ΔAUROC(H-QK − H-VQC) on each external
    cohort, both regimes.
-7. Data efficiency: every head is trained on stratified random subsets of 50, 100,
-   200 and 400 BUS-BRA patients and on all patients (10 subset draws × 10 seeds for
-   the subsets), and scored on BrEaST; the outcome is ΔAUROC(quantum − matched
-   classical) as a function of training size, with patient-level bootstrap intervals.
-6. Attribution (H-VQC only): Shapley values over circuit components grouped by layer
-   (4 groups) and by qubit (8 groups), estimated by permutation sampling with
-   reported convergence intervals; components neutralised by identity substitution
-   (rotation angle set to zero), not deletion. Validation: deletion fidelity (AUROC
-   drop when the top-ranked group is neutralised vs a random group), rank stability
-   across seeds (Kendall's W) and between BUS-BRA and each external cohort
-   (Spearman ρ).
+7. Data efficiency: H-LIN, H-MLP, H-VQC, H-QK and H-RBF are trained on label-stratified
+   random subsets of 50, 100, 200 and 400 BUS-BRA patients (10 subset draws × 10 seeds;
+   the "all patients" point is the final models) and scored on BrEaST. The PCA is the
+   label-free one fitted on all BUS-BRA images; torch heads take a fixed number of
+   optimiser steps equal to their full-data refit (no early stopping); sklearn heads use
+   the same inner CV. Outcome: ΔAUROC(H-VQC − H-MLP) and ΔAUROC(H-QK − H-RBF) per size
+   (seed ensemble within a draw, mean over draws) with a patient-level bootstrap 95%
+   interval (1,000 resamples). `papers/paper_e/scripts/data_efficiency.py`.
+6. Attribution (H-VQC only): exact Shapley values (all coalitions) of AUROC over circuit
+   components, grouped (a) by layer — layer-1 rotations, layer-1 CNOT chain, layer-2
+   rotations, layer-2 CNOT chain (4 groups) — and (b) by qubit — all trained rotations on
+   qubit q (8 groups). Neutralisation by identity substitution (rotation angle set to
+   zero; CNOT chain removed); encoding, LayerNorm and read-out are never neutralised.
+   The circuit is re-simulated in torch and checked against the trained PennyLane model.
+   Validation: deletion fidelity (AUROC drop when the top-ranked group is neutralised vs
+   the mean over the other groups), rank stability across seeds (Kendall's W) and
+   agreement between BUS-BRA (final models, in-sample) and each external cohort
+   (Spearman ρ of seed-mean Shapley vectors). `papers/paper_e/scripts/circuit_attribution.py`.
 
 ## 8. Analysis and decision rules
 
@@ -293,3 +300,14 @@ None yet (pre-lock drafting changes are tracked in git).
   Selected λ: 0.1–0.5 in all 100 runs (λ = 1 never chosen); λ = 0.1 with C = 10, the
   corner of the grid, in 30 runs. The grid is not widened further; the corner selections
   are reported.
+
+- **12 Dec 2026 (pre-lock; no external label or feature used).** Analysis code written
+  and dry-run on BUS-BRA only: `fit_final_and_score.py`, `analyze_external.py`,
+  `data_efficiency.py`, `circuit_attribution.py`; each refuses external data unless
+  `paper_e_lock.py verify` passes. Specified in §7: data efficiency restricted to the
+  five main heads with fixed optimiser steps; attribution by exact Shapley values with the
+  four layer groups defined as above (replacing permutation sampling). In §8 a contrast
+  can be both "equivalent" and significantly different (a real difference inside the
+  margin); both are reported. Torch and logistic heads use class-weighted training, so
+  their calibration intercepts are expected to be negative on cohorts with < 50%
+  malignancy; the SVM heads use Platt scaling. This is reported, not corrected.
