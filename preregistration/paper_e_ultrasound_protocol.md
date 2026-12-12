@@ -104,13 +104,36 @@ detection in an image known to contain a lesion, not population screening.
   bounding box with a fixed 10% margin, identically for all cohorts (diagnosis of a
   located lesion).
 
-**BUSI cleaning (before any feature is extracted).** Apply the issue list of
-Pawłowska et al. (Data in Brief 2023, PMC10293973; supplementary CSV
-doi:10.17632/k8t3gnx9h6.1): remove duplicates (155 images), cross-class duplicates,
-axilla images (70) and needle images; keep annotated images in the primary BUSI
-analysis but report a sensitivity analysis excluding images with text, measurement,
-overlay, Doppler or pictogram annotations. BreastMNIST, which is derived from BUSI,
-is not used anywhere.
+**Cohort rules (fixed 12 Dec 2026, before any feature extraction; implemented in
+`papers/paper_e/scripts/build_manifests.py`, manifests hashed into the lock file).**
+Survey of the downloads: `papers/paper_e/data/cohort_survey.md`.
+- **Source copies.** BrEaST: TCIA release Dec-15-2023 (images-and-masks zip and
+  clinical xlsx). BUSI: the original Cairo University page returned 404 on
+  11 Dec 2026, so the Kaggle copy by aryashah2k (`Dataset_BUSI_with_GT`, original
+  file names) is used; it contains 437 benign, 210 malignant and 133 normal images
+  (780; the source article's table says 487 benign, the released files hold 437).
+  BUS-UCLM: Mendeley v3. Archive SHA-256 values are recorded in
+  `papers/paper_e/data/inspect_report.md` and enter the lock file.
+- **BrEaST.** Exclude the 4 normal cases (252 remain: 154 benign, 98 malignant).
+  ROI uses the tumour mask(s) only, never the 7 "other finding" masks. The reference
+  standard is kept as a column (99 benign by biopsy, 55 benign by follow-up, 98
+  malignant by biopsy) and a sensitivity analysis restricts to biopsy-confirmed cases.
+- **BUSI.** Apply the issue list of Pawłowska et al. (Data in Brief 2023, PMC10293973;
+  CSV doi:10.17632/k8t3gnx9h6.1, 587 rows covering all 780 images): exclude whole rows
+  flagged axilla, needle or multiclass (duplicates carrying different labels);
+  exclude Doppler images; in each remaining duplicate group keep only the
+  lowest-numbered image (one image per lesion). Images with text, measurement,
+  pictogram or overlay annotations are kept and flagged `marked`.
+- **BUS-UCLM.** Exclude normal, Doppler (`Doppler` = Yes/Y) and `Combined` = Yes
+  images. Patient = file-name prefix (38 patients). Images with on-screen marks
+  (`Marks` = Yes) are kept and flagged `marked`. The mask colour (green benign, red
+  malignant) is cross-checked against the label; any mismatch is reported and the
+  image excluded before analysis.
+- **Marked images (all external cohorts).** Primary analyses keep marked images; a
+  pre-specified sensitivity analysis repeats the external outcomes on unmarked images
+  only, because callipers and text can act as a shortcut to malignancy. BrEaST has no
+  per-image mark flag; this is stated as a limitation.
+- BreastMNIST, which is derived from BUSI, is not used anywhere.
 
 **Cross-cohort leakage check.** Perceptual-hash (pHash, Hamming distance ≤ 6) all
 ROI crops across cohorts; any cross-cohort near-duplicate is removed from the
