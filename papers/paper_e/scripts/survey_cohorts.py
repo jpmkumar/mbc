@@ -13,6 +13,15 @@ R = "data/raw/ultrasound"
 OUT = "papers/paper_e/data/cohort_survey.md"
 
 
+def read_csv_clean(path):
+    """Read a CSV whose headers may carry BOMs, spaces or non-breaking spaces."""
+    d = pd.read_csv(path, encoding="utf-8-sig", sep=None, engine="python")
+    raw = [repr(x) for x in d.columns]
+    d.columns = [re.sub(r"[^A-Za-z0-9]", "", str(x)) for x in d.columns]
+    print(f"- raw columns {raw} -> {list(d.columns)}")
+    return d
+
+
 def one(pattern):
     hits = glob.glob(pattern)
     if not hits:
@@ -86,7 +95,7 @@ def survey():
     print("\n## BUS-UCLM")
     i = one(f"{R}/busuclm/extracted/*/BUS-UCLM/INFO.csv")
     if i:
-        u = pd.read_csv(i, encoding="utf-8-sig")
+        u = read_csv_clean(i)
         u["patient"] = u.Image.str.split("_").str[0]
         print(f"- rows {len(u)}, filename prefixes {u.patient.nunique()}")
         print(u.Label.value_counts().to_string())
@@ -100,11 +109,18 @@ def survey():
         print(f"- folder contents: {sorted(os.listdir(os.path.dirname(i)))}")
 
 
-buf = io.StringIO()
-with redirect_stdout(buf):
-    survey()
-text = buf.getvalue()
-print(text)
+class Tee(io.TextIOBase):
+    def __init__(self, *streams):
+        self.streams = streams
+
+    def write(self, t):
+        for st in self.streams:
+            st.write(t)
+            st.flush()
+        return len(t)
+
+
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
-open(OUT, "w").write(text)
+with open(OUT, "w") as fh, redirect_stdout(Tee(sys.stdout, fh)):
+    survey()
 print(f"wrote {OUT}")
