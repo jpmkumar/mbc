@@ -3,12 +3,12 @@
 # ntfy contract (same as Paper D / Path A): topic from ~/.config/mbc/ntfy_topic
 # (or $MBC_NTFY_TOPIC_FILE); silent no-op if the file is missing.
 #
-# Usage (always inside tmux so it survives SSH logout):
-#   tmux new -s paper_e
+# Usage. Short steps (seconds) may run in the foreground:
 #   papers/paper_e/scripts/run_paper_e.sh <step-name> <command...>
-#   e.g. papers/paper_e/scripts/run_paper_e.sh extract-busbra \
-#          .venv/bin/python papers/paper_e/scripts/extract_dinov2.py --manifest ...
-#   detach: Ctrl-b d     reattach: tmux attach -t paper_e
+# Long steps must survive SSH logout. The server has no tmux, so use nohup:
+#   nohup papers/paper_e/scripts/run_paper_e.sh <step> <command...> >/dev/null 2>&1 & disown
+#   follow the log:  tail -f papers/paper_e/logs/*_<step>.log
+#   (screen/tmux also fine where available)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 cd "$ROOT"
@@ -37,7 +37,9 @@ echo "  command    : $*"
 echo "  log        : $LOG"
 echo "  git        : $(git rev-parse --short HEAD 2>/dev/null || echo n/a)"
 echo "  ntfy       : $([ -s "$NTFY_TOPIC_FILE" ] && echo "on ($NTFY_TOPIC_FILE)" || echo "OFF (no topic file)")"
-[[ -n "${TMUX:-}${STY:-}" ]] || echo "  WARNING    : not inside tmux/screen — job dies if SSH drops"
+if [[ -t 1 && -z "${TMUX:-}${STY:-}" ]]; then
+  echo "  NOTE       : foreground run — fine for short steps; use nohup (see header) for long ones"
+fi
 echo
 
 START=$(date +%s)
