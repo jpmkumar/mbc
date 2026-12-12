@@ -37,7 +37,13 @@ def survey():
     print("\n## Pawlowska BUSI issue list")
     p = one(f"{R}/busi/issues/*/dataset_comment_list.csv")
     if p:
-        c = pd.read_csv(p, encoding="utf-8-sig")
+        c = pd.read_csv(p, encoding="utf-8-sig", sep=None, engine="python")
+        print(f"- raw columns {[repr(x) for x in c.columns]}")
+        c.columns = [re.sub(r"[^A-Za-z]", "", str(x)) for x in c.columns]
+        want = ["ID", "Filename", "Objection", "Annotation"]
+        if not set(want) <= set(c.columns) and c.shape[1] >= 4:
+            c = c.iloc[:, :4]
+            c.columns = want
         print(f"- rows {len(c)}; columns {list(c.columns)}")
         print("- Objection values:")
         print(c["Objection"].fillna("<blank>").value_counts().to_string())
