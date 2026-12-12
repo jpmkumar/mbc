@@ -174,12 +174,12 @@ hyperparameters and the median early-stopping epoch from the five folds.
 
 | Arm | Definition |
 |---|---|
-| **H-LIN** | Logistic regression (L2, C locked) |
+| **H-LIN** | Logistic regression (L2, C = 1, class-balanced) on standardised features |
 | **H-MLP** | Matched classical head as in Paper B E2b: LayerNorm(8) → Linear(8,8) → GELU → Linear(8,2); 106 trainable parameters (≥ H-VQC) |
 | **H-VQC** | The Paper B/D circuit, unchanged (`src/models/vqc.py`, `VQCHead`; registry `papers/paper_d/config/circuit_registry.json`): LayerNorm(8) → angles = π·sigmoid(x) → RY angle encoding on 8 qubits (once, no re-uploading) → 2 layers of RY/RZ rotations with linear CNOT entanglement → ⟨Z⟩ on all 8 qubits → Linear(8,2). 66 trainable parameters. PennyLane `default.qubit`, backprop, exact expectations |
-| **H-QK** | Fidelity quantum kernel: the same π·sigmoid angles encoded by an IQP-style feature map (H, RZ(θ_i), then RZZ(θ_i·θ_{i+1}) on linear pairs, 2 repetitions); kernel k(x,x′) = squared overlap of exact state vectors; SVM with Platt scaling, C chosen by grouped inner CV on BUS-BRA from {0.1, 1, 10} |
-| **H-RBF** | Classical counterpart of H-QK: RBF-kernel SVM with Platt scaling, C and γ chosen by the same grouped inner CV |
-| **H-FOURIER** | Classical twin with the VQC's frequency spectrum (single RY encoding gives frequencies {−1, 0, 1} per angle): logistic regression on the tensor-product trigonometric basis {1, cos θ_i, sin θ_i} over the 8 encoding angles (3⁸ = 6,561 terms), L2-regularised; plus a parameter-matched variant using a random subset of 66 terms |
+| **H-QK** | Fidelity quantum kernel: the same π·sigmoid angles, multiplied by a bandwidth factor λ, encoded by an IQP-style feature map (H, RZ(λθ_i), then RZZ(λ²θ_i·θ_{i+1}) on linear pairs, 2 repetitions); kernel k(x,x′) = squared overlap of exact state vectors; SVM with Platt scaling; C ∈ {0.1, 1, 10} and λ ∈ {0.1, 0.25, 0.5, 1} chosen jointly by 3-fold patient-grouped inner CV on the BUS-BRA training data (λ added after the pilot, see Amendments) |
+| **H-RBF** | Classical counterpart of H-QK: RBF-kernel SVM with Platt scaling on standardised features; C ∈ {0.1, 1, 10} and γ ∈ {scale, 0.01, 0.1, 1} chosen by the same grouped inner CV |
+| **H-FOURIER** | Classical twin with the VQC's frequency spectrum (single RY encoding gives frequencies {−1, 0, 1} per angle): logistic regression on the tensor-product trigonometric basis {1, cos θ_i, sin θ_i} over the 8 encoding angles (3⁸ = 6,561 terms), standardised, L2-regularised with C = 1 (not tuned); plus a parameter-matched variant using a random subset of 66 terms |
 | **C-UNENT** | H-VQC with all entangling gates removed (tests the entanglement claim of census B00043) |
 | **C-SCRAMBLE** | H-VQC with circuit parameters randomly initialised and frozen; only the readout layer trained |
 | **C-SHUFFLE** | H-VQC trained on permuted labels (null floor) |
@@ -228,8 +228,9 @@ regime W and (b) region-of-interest regime R.
 
 - Paired comparisons use a patient-level bootstrap (2,000 resamples; image-level for
   BUSI; patient-clustered for BUS-UCLM) of the same images scored by both arms.
-- **Equivalence margin δ: [to be fixed from the pilot before lock; provisional
-  0.03 AUROC].** Equivalence is declared if the 90% bootstrap CI of ΔAUROC lies
+- **Equivalence margin δ = 0.030 AUROC** (fixed from the pilot, 12 Dec 2026: the median
+  90% CI half-width of ΔAUROC(H-VQC − H-MLP) at BrEaST size was 0.0133 (R) and 0.0159 (W),
+  below the 0.03 floor; `papers/paper_e/results/pilot/pilot_summary.md`). Equivalence is declared if the 90% bootstrap CI of ΔAUROC lies
   within (−δ, +δ) (two one-sided tests at α = 0.05).
 - Pre-allowed outcomes, all reportable: **equivalent**; **VQC inferior** (95% CI
   upper bound < 0); **VQC superior** (95% CI lower bound > 0); **inconclusive**
@@ -261,6 +262,29 @@ probabilities; the bootstrap CI half-width of ΔAUROC achievable at BrEaST's siz
 (simulated by resampling BUS-BRA out-of-fold predictions to n = 252, 98 positive);
 run time per arm. The pilot results are disclosed in the paper as development-internal.
 
+**Pilot results (12 Dec 2026; BUS-BRA out-of-fold, seed ensemble; disclosed as
+development-internal).** ROI / whole-image AUROC: H-RBF 0.791 / 0.706, H-LIN 0.786 /
+0.699, H-MLP 0.769 / 0.697, H-VQC 0.768 / 0.689, C-UNENT 0.754 / 0.693, H-FOURIER66
+0.771 / 0.685, H-FOURIER 0.699 / 0.586, H-QK (before the bandwidth amendment) 0.714 /
+0.607, C-SCRAMBLE 0.721 / 0.665, C-SHUFFLE 0.518 / 0.506. ΔAUROC(H-VQC − H-MLP) −0.001
+(R) and −0.008 (W); correlation of their probabilities 0.978 (R) and 0.966 (W). Median
+early-stopping epoch (refit epoch for the final models): H-VQC 42 (R) / 20 (W), H-MLP
+86.5 / 24; 9 of 50 ROI H-MLP runs reached the 200-epoch limit (kept, reported). The
+8-component bottleneck limits absolute discrimination for every head; this is a
+property of the controlled design, stated in the paper.
+
 ## Amendments
 
 None yet (pre-lock drafting changes are tracked in git).
+
+- **12 Dec 2026 (pre-lock, BUS-BRA pilot only; no external label or feature used).**
+  (1) H-QK gains a bandwidth factor λ ∈ {0.1, 0.25, 0.5, 1}, tuned jointly with C by
+  the same grouped inner CV, because the pilot showed the fixed-bandwidth kernel
+  trailing H-RBF (which tunes γ) by 0.08–0.10 AUROC, a set-up asymmetry rather than a
+  quantum-versus-classical difference; λ = 1 (the original kernel) stays in the grid.
+  (2) Locked values not previously written down are recorded in §5 (H-LIN C = 1;
+  H-RBF γ grid; H-FOURIER C = 1, not tuned). (3) δ fixed at 0.030 (§8).
+  Considered and not adopted: tuning H-FOURIER's C, a 1,024-d logistic reference, and
+  a 300-epoch cap. Consequence stated in the paper: the full 6,561-term Fourier twin
+  overfits at C = 1 (pilot AUROC 0.699 / 0.586), so the quantum-specificity check in §8
+  relies chiefly on H-FOURIER66 and C-UNENT.

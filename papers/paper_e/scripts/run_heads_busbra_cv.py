@@ -53,6 +53,7 @@ LR = {"H-MLP": 1e-3, "H-VQC": 1e-2, "C-UNENT": 1e-2, "C-SCRAMBLE": 1e-2, "C-SHUF
 BATCH, MAX_EPOCHS, PATIENCE = 64, 200, 20
 LIN_C = 1.0                    # H-LIN and H-FOURIER: L2, C locked
 SVM_C_GRID = [0.1, 1.0, 10.0]
+QK_BANDWIDTH_GRID = [0.1, 0.25, 0.5, 1.0]   # angle scale for H-QK (pilot amendment, 12 Dec 2026)
 RBF_GAMMA_GRID = ["scale", 0.01, 0.1, 1.0]
 N_PCA = 8
 
@@ -193,17 +194,24 @@ def run_sklearn(arm, Z, y, groups, fit, test, seed):
         m = LogisticRegression(C=LIN_C, class_weight="balanced", max_iter=10000).fit(sc.transform(F[fit]), y[fit])
         return m.predict_proba(sc.transform(F[test]))[:, 1], info
     if arm == "H-QK":
-        S = iqp_states(angles(Z))
-        Sf = S[fit]; yf = y[fit]; gf = groups[fit]
+        th = angles(Z)
+        S_by_bw = {bw: iqp_states(bw * th) for bw in QK_BANDWIDTH_GRID}
+        yf = y[fit]; gf = groups[fit]
+        idx_f = np.flatnonzero(fit)
 
-        def make(C, Xtr_idx_states, ytr, fit_only=False):
-            m = SVC(C=C, kernel="precomputed", class_weight="balanced").fit(qkernel(Xtr_idx_states, Xtr_idx_states), ytr)
-            return lambda Xv, Xt: m.decision_function(qkernel(Xv, Xt))
+        def make(cb, tr_idx, ytr, fit_only=False):
+            C, bw = cb
+            Sb = S_by_bw[bw][idx_f]
+            m = SVC(C=C, kernel="precomputed", class_weight="balanced").fit(qkernel(Sb[tr_idx], Sb[tr_idx]), ytr)
+            return lambda va_idx, tr2: m.decision_function(qkernel(Sb[va_idx], Sb[tr2]))
 
-        C, a = grouped_cv_pick(make, SVM_C_GRID, Sf, yf, gf, seed)
+        grid = [(C, bw) for C in SVM_C_GRID for bw in QK_BANDWIDTH_GRID]
+        pos = np.arange(len(idx_f))
+        (C, bw), a = grouped_cv_pick(make, grid, pos, yf, gf, seed)
+        S = S_by_bw[bw]; Sf = S[fit]
         m = SVC(C=C, kernel="precomputed", class_weight="balanced", probability=True,
                 random_state=seed).fit(qkernel(Sf, Sf), yf)
-        info.update(C=C, inner_cv_auc=a)
+        info.update(C=C, bandwidth=bw, inner_cv_auc=a)
         return m.predict_proba(qkernel(S[test], Sf))[:, 1], info
     if arm == "H-RBF":
         sc = StandardScaler().fit(Z[fit])
@@ -362,7 +370,7 @@ def main():
     selftest_qk()
     cfg = dict(arms=a.arms, regimes=a.regimes, folds=a.folds, seeds=a.seeds, lr=LR, batch=BATCH,
                max_epochs=15 if a.quick else MAX_EPOCHS, patience=PATIENCE, lin_C=LIN_C,
-               svm_C_grid=SVM_C_GRID, rbf_gamma_grid=RBF_GAMMA_GRID, n_pca=N_PCA, quick=a.quick,
+               svm_C_grid=SVM_C_GRID, rbf_gamma_grid=RBF_GAMMA_GRID, qk_bandwidth_grid=QK_BANDWIDTH_GRID, n_pca=N_PCA, quick=a.quick,
                manifest=str(MAN.relative_to(ROOT)))
     (OUT / "config.json").write_text(json.dumps(cfg, indent=1))
     # slow (quantum) tasks first so the pool stays busy
