@@ -1,6 +1,6 @@
 # Paper E protocol — Can quantum machine learning detect breast cancer at a new hospital? A controlled, explainable test in breast ultrasound
 
-**Status:** DRAFT — not locked.
+**Status:** LOCKED — 12 Dec 2026 (BUS-BRA pilot and dry runs complete; no external label used). Lock record: `preregistration/paper_e_lock.json`.
 **Created:** 2026-12-11.
 **Lock condition:** status is `LOCKED`, the equivalence margin in §8 is filled from
 the pilot (§11), and `preregistration/paper_e_lock.json` records the commit hash,
