@@ -216,11 +216,21 @@ def run_sklearn(arm, Z, y, groups, fit, test, seed):
 
 
 # ----------------------------------------------------------------------------- torch arms
+def _vqc_module():
+    """Load src/models/vqc.py (the exact Paper B/D circuit) as a file, bypassing
+    src/models/__init__.py, which imports the EfficientNet encoder (torchvision)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("paper_bd_vqc", ROOT / "src/models/vqc.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def build_torch(arm):
     import torch.nn as nn
     if arm == "H-MLP":
         return nn.Sequential(nn.LayerNorm(8), nn.Linear(8, 8), nn.GELU(), nn.Linear(8, 2))
-    from src.models.vqc import VQCHead
+    VQCHead = _vqc_module().VQCHead
     import contextlib, io
     with contextlib.redirect_stdout(io.StringIO()):
         h = VQCHead(n_qubits=8, n_layers=2, entanglement="none" if arm == "C-UNENT" else "linear",
