@@ -130,23 +130,30 @@ def analyze(out: Path, dry: bool, B=1000, seed=2026):
     out_rows = []
     for (regime, n), g in ens.groupby(["regime", "n"]):
         for A, Bm in PAIRS:
-            per_draw = []
+            # per draw: arrays aligned to a common cluster index
+            clusters = np.array(sorted(set(lab.cluster)))
+            cpos = {c: k for k, c in enumerate(clusters)}
+            draws = []
             for d, gd in g.groupby("draw"):
                 w = gd.pivot(index="image_id", columns="arm", values="prob")[[A, Bm]].merge(lab, left_index=True, right_on="image_id")
-                per_draw.append(w)
-            def stat(frames, pick=None):
+                draws.append((w.label.to_numpy().astype(int), w[A].to_numpy(), w[Bm].to_numpy(),
+                              np.array([cpos[c] for c in w.cluster])))
+
+            def stat(counts=None):
                 vals, aa, bb = [], [], []
-                for w in frames:
-                    ww = w if pick is None else w.set_index("cluster").loc[[c for c in pick if c in set(w.cluster)]].reset_index()
-                    y = ww.label.to_numpy().astype(int)
-                    if y.min() == y.max():
+                for y, sa, sb, ci in draws:
+                    if counts is not None:          # cluster bootstrap: repeat each image by its cluster's draw count
+                        rep = counts[ci]; idx = np.repeat(np.arange(len(y)), rep)
+                        y, sa, sb = y[idx], sa[idx], sb[idx]
+                    if len(y) == 0 or y.min() == y.max():
                         continue
-                    a_ = AE.auc(y, ww[A].to_numpy()); b_ = AE.auc(y, ww[Bm].to_numpy())
+                    a_ = AE.auc(y, sa); b_ = AE.auc(y, sb)
                     vals.append(a_ - b_); aa.append(a_); bb.append(b_)
                 return np.mean(vals), np.mean(aa), np.mean(bb)
-            est, ma, mb = stat(per_draw)
-            clusters = np.array(sorted(set(lab.cluster)))
-            boots = [stat(per_draw, clusters[rng.integers(0, len(clusters), len(clusters))])[0] for _ in range(B)]
+
+            est, ma, mb = stat()
+            K = len(clusters)
+            boots = [stat(np.bincount(rng.integers(0, K, K), minlength=K))[0] for _ in range(B)]
             lo, hi = np.quantile(boots, [0.025, 0.975])
             out_rows.append(dict(regime=regime, n=n, contrast=f"{A} − {Bm}", delta=est, ci95=[lo, hi], auroc_a=ma, auroc_b=mb))
             L.append(f"| {regime} | {n} | {A} − {Bm} | {est:+.4f} | [{lo:+.4f}, {hi:+.4f}] | {ma:.3f} | {mb:.3f} |")
