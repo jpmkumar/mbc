@@ -265,8 +265,8 @@ run time per arm. The pilot results are disclosed in the paper as development-in
 **Pilot results (12 Dec 2026; BUS-BRA out-of-fold, seed ensemble; disclosed as
 development-internal).** ROI / whole-image AUROC: H-RBF 0.791 / 0.706, H-LIN 0.786 /
 0.699, H-MLP 0.769 / 0.697, H-VQC 0.768 / 0.689, C-UNENT 0.754 / 0.693, H-FOURIER66
-0.771 / 0.685, H-FOURIER 0.699 / 0.586, H-QK (before the bandwidth amendment) 0.714 /
-0.607, C-SCRAMBLE 0.721 / 0.665, C-SHUFFLE 0.518 / 0.506. ΔAUROC(H-VQC − H-MLP) −0.001
+0.771 / 0.685, H-FOURIER 0.699 / 0.586, H-QK 0.714 / 0.607 before and 0.771 / 0.692
+after the bandwidth amendment, C-SCRAMBLE 0.721 / 0.665, C-SHUFFLE 0.518 / 0.506. ΔAUROC(H-VQC − H-MLP) −0.001
 (R) and −0.008 (W); correlation of their probabilities 0.978 (R) and 0.966 (W). Median
 early-stopping epoch (refit epoch for the final models): H-VQC 42 (R) / 20 (W), H-MLP
 86.5 / 24; 9 of 50 ROI H-MLP runs reached the 200-epoch limit (kept, reported). The
@@ -288,3 +288,8 @@ None yet (pre-lock drafting changes are tracked in git).
   a 300-epoch cap. Consequence stated in the paper: the full 6,561-term Fourier twin
   overfits at C = 1 (pilot AUROC 0.699 / 0.586), so the quantum-specificity check in §8
   relies chiefly on H-FOURIER66 and C-UNENT.
+  Re-run of H-QK only (same folds and seeds): AUROC 0.771 (R) / 0.692 (W); ΔAUROC(H-QK −
+  H-RBF) −0.020 / −0.014 (was −0.077 / −0.099); ΔAUROC(H-QK − H-VQC) +0.003 / +0.003.
+  Selected λ: 0.1–0.5 in all 100 runs (λ = 1 never chosen); λ = 0.1 with C = 10, the
+  corner of the grid, in 30 runs. The grid is not widened further; the corner selections
+  are reported.

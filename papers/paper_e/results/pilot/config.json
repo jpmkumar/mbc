@@ -1,0 +1,59 @@
+{
+ "arms": [
+  "H-QK"
+ ],
+ "regimes": [
+  "whole",
+  "roi"
+ ],
+ "folds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "seeds": [
+  2026,
+  2027,
+  2028,
+  2029,
+  2030,
+  2031,
+  2032,
+  2033,
+  2034,
+  2035
+ ],
+ "lr": {
+  "H-MLP": 0.001,
+  "H-VQC": 0.01,
+  "C-UNENT": 0.01,
+  "C-SCRAMBLE": 0.01,
+  "C-SHUFFLE": 0.01
+ },
+ "batch": 64,
+ "max_epochs": 200,
+ "patience": 20,
+ "lin_C": 1.0,
+ "svm_C_grid": [
+  0.1,
+  1.0,
+  10.0
+ ],
+ "rbf_gamma_grid": [
+  "scale",
+  0.01,
+  0.1,
+  1.0
+ ],
+ "qk_bandwidth_grid": [
+  0.1,
+  0.25,
+  0.5,
+  1.0
+ ],
+ "n_pca": 8,
+ "quick": false,
+ "manifest": "papers/paper_e/data/manifests/busbra.csv"
+}
