@@ -25,7 +25,14 @@ Smoke test first:  ... run_heads_busbra_cv.py --quick --workers 8
 """
 from __future__ import annotations
 
-import argparse, json, math, os, sys, time, traceback, warnings
+import os
+# one BLAS/OpenMP thread per worker process (parallelism comes from the process pool);
+# must be set before numpy/torch are imported, and is inherited by spawned workers
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+           "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+
+import argparse, json, math, sys, time, traceback, warnings
 from multiprocessing import get_context
 from pathlib import Path
 
