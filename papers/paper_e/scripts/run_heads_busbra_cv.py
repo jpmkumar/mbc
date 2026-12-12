@@ -288,8 +288,10 @@ _CACHE = {}
 
 
 def task(args):
-    regime, k, arm, seed, quick = args
-    out = OUT / "tasks" / f"{regime}_f{k}_{arm}_s{seed}.csv"
+    regime, k, arm, seed, quick, out_dir = args
+    tdir = Path(out_dir) / "tasks"
+    tdir.mkdir(parents=True, exist_ok=True)
+    out = tdir / f"{regime}_f{k}_{arm}_s{seed}.csv"
     if out.exists():
         return dict(task=out.stem, status="cached")
     import torch
@@ -318,7 +320,7 @@ def task(args):
         info.update(task=out.stem, regime=regime, arm=arm, seed=seed, fold=k, pca_evr=evr,
                     seconds=round(time.time() - t0, 1), status="ok")
         info.pop("terms", None)
-        (OUT / "tasks" / f"{out.stem}.json").write_text(json.dumps(info))
+        (tdir / f"{out.stem}.json").write_text(json.dumps(info))
         return info
     except Exception:
         return dict(task=out.stem, status="error", error=traceback.format_exc()[-1500:])
@@ -358,7 +360,7 @@ def main():
     (OUT / "config.json").write_text(json.dumps(cfg, indent=1))
     # slow (quantum) tasks first so the pool stays busy
     order = {"H-VQC": 0, "C-UNENT": 0, "C-SCRAMBLE": 0, "C-SHUFFLE": 0, "H-QK": 1}
-    tasks = sorted([(r, k, arm, s, a.quick) for r in a.regimes for k in a.folds for arm in a.arms for s in a.seeds],
+    tasks = sorted([(r, k, arm, s, a.quick, str(OUT)) for r in a.regimes for k in a.folds for arm in a.arms for s in a.seeds],
                    key=lambda t: (order.get(t[2], 2), t[0], t[1], t[2], t[3]))
     print(f"{len(tasks)} tasks, {a.workers} workers -> {OUT}", flush=True)
     done, errors, t0, marks = 0, 0, time.time(), {25, 50, 75}
@@ -378,6 +380,8 @@ def main():
                     notify(f"Paper E pilot {mk}%", f"{done}/{len(tasks)} tasks, {errors} errors, "
                                                    f"{(time.time() - t0) / 60:.0f} min")
     files = sorted((OUT / "tasks").glob("*.csv"))
+    if not files:
+        print(f"no task output; {errors} errors"); sys.exit(1)
     pd.concat([pd.read_csv(f) for f in files]).to_csv(OUT / "oof_predictions.csv.gz", index=False)
     runs = [json.loads(f.read_text()) for f in sorted((OUT / "tasks").glob("*.json"))]
     pd.DataFrame(runs).to_csv(OUT / "runs.csv", index=False)
