@@ -46,7 +46,25 @@ def auprc(y, s):
     return float((prec * y).sum() / y.sum())
 
 
+def auc_rows(Y, S):
+    """AUROC per row of (B, n) label / score matrices (average ranks for ties)."""
+    from scipy.stats import rankdata
+    R = rankdata(S, axis=1)
+    npos = Y.sum(1); nneg = Y.shape[1] - npos
+    return ((R * Y).sum(1) - npos * (npos + 1) / 2) / (npos * nneg)
+
+
 def boot_delta(y, a, b, idx_sets):
+    """DeltaAUROC for each index set; equal-length sets are scored in one vectorised pass."""
+    lens = {len(i) for i in idx_sets}
+    if len(lens) == 1:
+        I = np.stack(idx_sets)
+        out = np.empty(len(I))
+        for k in range(0, len(I), 500):          # chunks keep memory small
+            J = I[k:k + 500]
+            Y = y[J]
+            out[k:k + 500] = auc_rows(Y, a[J]) - auc_rows(Y, b[J])
+        return out
     return np.array([auc(y[i], a[i]) - auc(y[i], b[i]) for i in idx_sets])
 
 
@@ -61,12 +79,18 @@ def main():
     d = pd.read_csv(D / "oof_predictions.csv.gz")
     runs = pd.read_csv(D / "runs.csv") if (D / "runs.csv").exists() else pd.DataFrame()
     rng = np.random.default_rng(a.seed)
+    # self-check: vectorised bootstrap AUROC equals the scalar version
+    _y = rng.integers(0, 2, 80); _a = np.round(rng.random(80), 2); _b = rng.random(80)
+    _I = [rng.integers(0, 80, 80) for _ in range(5)]
+    assert np.allclose(boot_delta(_y, _a, _b, _I),
+                       [auc(_y[i], _a[i]) - auc(_y[i], _b[i]) for i in _I]), "vectorised AUROC mismatch"
     L = ["# Paper E pilot summary (BUS-BRA only, development-internal)", "",
          f"Source: `{a.dir}`; {d.seed.nunique()} seeds, folds {sorted(d.fold.unique())}, "
          f"{d.image_id.nunique()} images.", ""]
     out = {"regimes": {}}
     halfw_for_margin = []
     for regime, g in d.groupby("regime"):
+        print(f"[{regime}] start", flush=True)
         L += [f"## Regime: {regime}", ""]
         ens = g.groupby(["arm", "image_id", "patient_id", "label"], as_index=False).prob.mean()
         wide = ens.pivot(index=["image_id", "patient_id", "label"], columns="arm", values="prob").reset_index()
@@ -112,6 +136,7 @@ def main():
         for A_, B_ in CONTRASTS:
             if not {A_, B_} <= set(wide.columns):
                 continue
+            print(f"[{regime}] {A_} vs {B_} ...", flush=True)
             sa, sb = wide[A_].to_numpy(), wide[B_].to_numpy()
             delta = auc(y, sa) - auc(y, sb)
             bd = boot_delta(y, sa, sb, full_boot)
