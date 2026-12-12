@@ -165,6 +165,23 @@ def grouped_cv_pick(make, grid, X, y, groups, seed):
     return best, best_auc
 
 
+def grouped_platt(fit_svm, decision, n_fit, y, groups, seed):
+    """Platt scaling fitted on patient-grouped 3-fold out-of-fold SVM decision values.
+    fit_svm(train_idx) -> model; decision(model, idx) -> decision values for fit rows idx.
+    Returns (a, b) with P = sigmoid(a*f + b); a is kept > 0 so the ranking (AUROC) of the
+    SVM decision function is preserved."""
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.model_selection import StratifiedGroupKFold
+    oof = np.zeros(n_fit)
+    for tr, va in StratifiedGroupKFold(n_splits=3, shuffle=True, random_state=seed).split(np.zeros(n_fit), y, groups):
+        oof[va] = decision(fit_svm(tr), va)
+    lr = LogisticRegression(C=1e6, max_iter=1000).fit(oof[:, None], y)
+    a, b = float(lr.coef_[0, 0]), float(lr.intercept_[0])
+    if a <= 1e-6:            # degenerate fold fits: fall back to a unit-slope sigmoid centred on the fit data
+        a, b = 1.0, 0.0
+    return a, b
+
+
 def fourier_basis(theta, subset=None):
     B = np.ones((theta.shape[0], 1))
     for i in range(theta.shape[1]):
@@ -209,10 +226,14 @@ def run_sklearn(arm, Z, y, groups, fit, test, seed):
         pos = np.arange(len(idx_f))
         (C, bw), a = grouped_cv_pick(make, grid, pos, yf, gf, seed)
         S = S_by_bw[bw]; Sf = S[fit]
-        m = SVC(C=C, kernel="precomputed", class_weight="balanced", probability=True,
-                random_state=seed).fit(qkernel(Sf, Sf), yf)
-        info.update(C=C, bandwidth=bw, inner_cv_auc=a)
-        return m.predict_proba(qkernel(S[test], Sf))[:, 1], info
+        Kff = qkernel(Sf, Sf)
+        fit_svm = lambda tr: (SVC(C=C, kernel="precomputed", class_weight="balanced").fit(Kff[np.ix_(tr, tr)], yf[tr]), tr)
+        dec = lambda mt, va: mt[0].decision_function(Kff[np.ix_(va, mt[1])])
+        pa, pb = grouped_platt(fit_svm, dec, len(yf), yf, gf, seed)
+        m = SVC(C=C, kernel="precomputed", class_weight="balanced").fit(Kff, yf)
+        f = m.decision_function(qkernel(S[test], Sf))
+        info.update(C=C, bandwidth=bw, inner_cv_auc=a, platt_a=pa, platt_b=pb)
+        return 1 / (1 + np.exp(-(pa * f + pb))), info
     if arm == "H-RBF":
         sc = StandardScaler().fit(Z[fit])
         Xs = sc.transform(Z); Xf = Xs[fit]
@@ -222,11 +243,14 @@ def run_sklearn(arm, Z, y, groups, fit, test, seed):
             m = SVC(C=cg[0], gamma=cg[1], kernel="rbf", class_weight="balanced").fit(Xtr, ytr)
             return lambda Xv, Xt: m.decision_function(Xv)
 
-        cg, a = grouped_cv_pick(make, grid, Xf, y[fit], groups[fit], seed)
-        m = SVC(C=cg[0], gamma=cg[1], kernel="rbf", class_weight="balanced", probability=True,
-                random_state=seed).fit(Xf, y[fit])
-        info.update(C=cg[0], gamma=cg[1], inner_cv_auc=a)
-        return m.predict_proba(Xs[test])[:, 1], info
+        yf, gf = y[fit], groups[fit]
+        cg, a = grouped_cv_pick(make, grid, Xf, yf, gf, seed)
+        mk = lambda tr: SVC(C=cg[0], gamma=cg[1], kernel="rbf", class_weight="balanced").fit(Xf[tr], yf[tr])
+        pa, pb = grouped_platt(mk, lambda mm, va: mm.decision_function(Xf[va]), len(yf), yf, gf, seed)
+        m = SVC(C=cg[0], gamma=cg[1], kernel="rbf", class_weight="balanced").fit(Xf, yf)
+        f = m.decision_function(Xs[test])
+        info.update(C=cg[0], gamma=cg[1], inner_cv_auc=a, platt_a=pa, platt_b=pb)
+        return 1 / (1 + np.exp(-(pa * f + pb))), info
     raise ValueError(arm)
 
 

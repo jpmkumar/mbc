@@ -177,8 +177,8 @@ hyperparameters and the median early-stopping epoch from the five folds.
 | **H-LIN** | Logistic regression (L2, C = 1, class-balanced) on standardised features |
 | **H-MLP** | Matched classical head as in Paper B E2b: LayerNorm(8) → Linear(8,8) → GELU → Linear(8,2); 106 trainable parameters (≥ H-VQC) |
 | **H-VQC** | The Paper B/D circuit, unchanged (`src/models/vqc.py`, `VQCHead`; registry `papers/paper_d/config/circuit_registry.json`): LayerNorm(8) → angles = π·sigmoid(x) → RY angle encoding on 8 qubits (once, no re-uploading) → 2 layers of RY/RZ rotations with linear CNOT entanglement → ⟨Z⟩ on all 8 qubits → Linear(8,2). 66 trainable parameters. PennyLane `default.qubit`, backprop, exact expectations |
-| **H-QK** | Fidelity quantum kernel: the same π·sigmoid angles, multiplied by a bandwidth factor λ, encoded by an IQP-style feature map (H, RZ(λθ_i), then RZZ(λ²θ_i·θ_{i+1}) on linear pairs, 2 repetitions); kernel k(x,x′) = squared overlap of exact state vectors; SVM with Platt scaling; C ∈ {0.1, 1, 10} and λ ∈ {0.1, 0.25, 0.5, 1} chosen jointly by 3-fold patient-grouped inner CV on the BUS-BRA training data (λ added after the pilot, see Amendments) |
-| **H-RBF** | Classical counterpart of H-QK: RBF-kernel SVM with Platt scaling on standardised features; C ∈ {0.1, 1, 10} and γ ∈ {scale, 0.01, 0.1, 1} chosen by the same grouped inner CV |
+| **H-QK** | Fidelity quantum kernel: the same π·sigmoid angles, multiplied by a bandwidth factor λ, encoded by an IQP-style feature map (H, RZ(λθ_i), then RZZ(λ²θ_i·θ_{i+1}) on linear pairs, 2 repetitions); kernel k(x,x′) = squared overlap of exact state vectors; SVM with Platt scaling (fitted on patient-grouped 3-fold out-of-fold decision values, slope kept positive); C ∈ {0.1, 1, 10} and λ ∈ {0.1, 0.25, 0.5, 1} chosen jointly by 3-fold patient-grouped inner CV on the BUS-BRA training data (λ added after the pilot, see Amendments) |
+| **H-RBF** | Classical counterpart of H-QK: RBF-kernel SVM with the same grouped Platt scaling on standardised features; C ∈ {0.1, 1, 10} and γ ∈ {scale, 0.01, 0.1, 1} chosen by the same grouped inner CV |
 | **H-FOURIER** | Classical twin with the VQC's frequency spectrum (single RY encoding gives frequencies {−1, 0, 1} per angle): logistic regression on the tensor-product trigonometric basis {1, cos θ_i, sin θ_i} over the 8 encoding angles (3⁸ = 6,561 terms), standardised, L2-regularised with C = 1 (not tuned); plus a parameter-matched variant using a random subset of 66 terms |
 | **C-UNENT** | H-VQC with all entangling gates removed (tests the entanglement claim of census B00043) |
 | **C-SCRAMBLE** | H-VQC with circuit parameters randomly initialised and frozen; only the readout layer trained |
@@ -311,3 +311,9 @@ None yet (pre-lock drafting changes are tracked in git).
   margin); both are reported. Torch and logistic heads use class-weighted training, so
   their calibration intercepts are expected to be negative on cohorts with < 50%
   malignancy; the SVM heads use Platt scaling. This is reported, not corrected.
+  Dry-run finding: at 50–100 training patients H-RBF's probabilities collapsed (AUROC
+  0.47–0.54 on held-out BUS-BRA) while its decision function did not; libsvm's built-in
+  Platt scaling uses ungrouped internal folds and can invert or flatten the ranking on
+  small samples. Both SVM heads therefore use Platt scaling fitted on patient-grouped
+  out-of-fold decision values with a positive slope (rank-preserving). The pilot's H-QK
+  and H-RBF tasks were re-run with this calibration; δ (from H-VQC and H-MLP) is unaffected.
