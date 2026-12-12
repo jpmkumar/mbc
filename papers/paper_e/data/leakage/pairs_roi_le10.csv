@@ -1,0 +1,34 @@
+cohort_a,id_a,cohort_b,id_b,d_roi,d_whole
+busbra,bus_0074-s,busi,benign (68),8,28
+busbra,bus_0185-r,busi,malignant (208),8,28
+busbra,bus_0455-l,breast,case048,8,28
+busbra,bus_0540-r,busi,benign (30),8,36
+busbra,bus_0580-r,busi,benign (101),8,28
+busbra,bus_0580-r,busi,benign (115),8,26
+busi,benign (38),busuclm,OSCU_021,8,18
+breast,case028,busi,benign (190),10,30
+breast,case048,busi,benign (192),10,30
+breast,case217,busi,benign (161),10,28
+breast,case226,busuclm,PLBA_002,10,32
+busbra,bus_0061-l,busi,benign (41),10,30
+busbra,bus_0174-l,breast,case155,10,26
+busbra,bus_0345-l,busi,benign (75),10,38
+busbra,bus_0404-r,busuclm,ALWI_000,10,26
+busbra,bus_0419-l,busi,benign (1),10,30
+busbra,bus_0466-l,busi,benign (104),10,34
+busbra,bus_0511-r,busi,benign (209),10,26
+busbra,bus_0516-r,busi,benign (45),10,26
+busbra,bus_0529-l,busi,benign (347),10,32
+busbra,bus_0549-l,busi,benign (143),10,28
+busbra,bus_0636-r,busi,benign (53),10,28
+busbra,bus_0642-r,busi,benign (355),10,28
+busbra,bus_0765-s,busi,benign (10),10,32
+busbra,bus_0776-s,busi,benign (29),10,30
+busbra,bus_0814-s,breast,case016,10,30
+busbra,bus_0855-l,busi,benign (45),10,36
+busbra,bus_0880-r,busuclm,OSCU_022,10,28
+busbra,bus_0937-l,busuclm,CRCI_001,10,26
+busi,benign (198),busuclm,PLBA_019,10,26
+busi,benign (24),busuclm,TOCI_012,10,34
+busi,benign (36),busuclm,PLBA_019,10,34
+busi,benign (90),busuclm,ANFO_005,10,40

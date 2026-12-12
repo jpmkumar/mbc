@@ -106,9 +106,26 @@ def main() -> None:
         raise SystemExit("duplicate image_id in manifest")
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    # full fp32 and deterministic kernels so a re-run reproduces the same features
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    torch.backends.cudnn.benchmark = False
+    torch.backends.cudnn.deterministic = True
     model = torch.hub.load("facebookresearch/dinov2", "dinov2_vitl14").to(device).eval()
     for p in model.parameters():
         p.requires_grad_(False)
+    hub_dir = Path(torch.hub.get_dir())
+    ckpts = sorted((hub_dir / "checkpoints").glob("dinov2_vitl14*.pth"))
+    weights_sha = {c.name: sha256(c) for c in ckpts}
+    code_dirs = sorted(hub_dir.glob("facebookresearch_dinov2_*"))
+    code_sha = {}
+    for cd in code_dirs:
+        h = hashlib.sha256()
+        for f in sorted(cd.rglob("*.py")):
+            h.update(f.relative_to(cd).as_posix().encode()); h.update(f.read_bytes())
+        code_sha[cd.name] = h.hexdigest()
+    print(json.dumps({"device": str(device), "gpu": torch.cuda.get_device_name(0) if device.type == "cuda" else None,
+                      "weights_sha256": weights_sha, "hub_code_sha256": code_sha}), flush=True)
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -123,7 +140,7 @@ def main() -> None:
                 xs.append(x)
                 if note:
                     notes[r["image_id"]] = note
-            with torch.no_grad(), torch.autocast(device.type, enabled=device.type == "cuda"):
+            with torch.no_grad():
                 z = model(torch.stack(xs).to(device))
             feats.append(z.float().cpu())
         features = torch.cat(feats)
@@ -137,6 +154,8 @@ def main() -> None:
                 "n": len(rows), "dim": int(features.shape[1]), "notes": notes,
                 "manifest": str(args.manifest), "manifest_sha256": sha256(Path(args.manifest)),
                 "torch": torch.__version__, "seconds": round(time.time() - t0, 1),
+                "precision": "fp32 (no autocast, TF32 off)", "weights_sha256": weights_sha,
+                "hub_code_sha256": code_sha,
             },
         }, path)
         digest = sha256(path)

@@ -1,0 +1,330 @@
+image_id,reason
+benign (102),doppler
+benign (106),objection:axilla
+benign (108),duplicate_of:benign (61)
+benign (114),duplicate_of:benign (61)
+benign (116),duplicate_of:benign (61)
+benign (119),duplicate_of:benign (61)
+benign (122),duplicate_of:benign (61)
+benign (126),duplicate_of:benign (125)
+benign (127),duplicate_of:benign (37)
+benign (128),duplicate_of:benign (30)
+benign (129),duplicate_of:benign (44)
+benign (13),doppler
+benign (130),duplicate_of:benign (33)
+benign (131),objection:multiclass
+benign (132),duplicate_of:benign (38)
+benign (133),duplicate_of:benign (51)
+benign (134),duplicate_of:benign (52)
+benign (135),duplicate_of:benign (58)
+benign (136),duplicate_of:benign (50)
+benign (138),duplicate_of:benign (60)
+benign (139),duplicate_of:benign (65)
+benign (140),duplicate_of:benign (62)
+benign (141),duplicate_of:benign (64)
+benign (150),duplicate_of:benign (19)
+benign (151),duplicate_of:benign (16)
+benign (152),duplicate_of:benign (18)
+benign (153),duplicate_of:benign (25)
+benign (154),duplicate_of:benign (21)
+benign (155),duplicate_of:benign (96)
+benign (156),duplicate_of:benign (105)
+benign (157),duplicate_of:benign (65)
+benign (158),duplicate_of:benign (110)
+benign (163),duplicate_of:benign (86)
+benign (164),objection:multiclass
+benign (166),objection:axilla
+benign (177),duplicate_of:benign (35)
+benign (197),duplicate_of:benign (81)
+benign (199),objection:axilla
+benign (205),objection:axilla
+benign (207),objection:axilla
+benign (210),objection:axilla
+benign (217),objection:axilla
+benign (218),objection:axilla
+benign (223),objection:axilla
+benign (225),objection:axilla
+benign (228),objection:axilla
+benign (233),objection:axilla
+benign (234),doppler
+benign (235),objection:axilla
+benign (236),objection:axilla
+benign (240),doppler
+benign (243),objection:axilla
+benign (246),duplicate_of:benign (221)
+benign (247),objection:axilla
+benign (248),objection:axilla
+benign (249),duplicate_of:benign (204)
+benign (250),duplicate_of:benign (227)
+benign (251),duplicate_of:benign (244)
+benign (252),duplicate_of:benign (230)
+benign (253),duplicate_of:benign (213)
+benign (254),duplicate_of:benign (211)
+benign (255),doppler
+benign (256),objection:axilla
+benign (257),objection:axilla
+benign (258),duplicate_of:benign (239)
+benign (259),duplicate_of:benign (229)
+benign (260),duplicate_of:benign (214)
+benign (261),doppler
+benign (262),objection:axilla
+benign (263),duplicate_of:benign (226)
+benign (264),duplicate_of:benign (237)
+benign (265),duplicate_of:benign (216)
+benign (266),duplicate_of:benign (241)
+benign (267),duplicate_of:benign (222)
+benign (268),objection:axilla
+benign (269),objection:multiclass
+benign (270),duplicate_of:benign (215)
+benign (271),duplicate_of:benign (220)
+benign (272),duplicate_of:benign (219)
+benign (273),duplicate_of:benign (203)
+benign (274),duplicate_of:benign (200)
+benign (275),duplicate_of:benign (209)
+benign (276),duplicate_of:benign (232)
+benign (277),doppler
+benign (278),duplicate_of:benign (226)
+benign (279),duplicate_of:benign (241)
+benign (280),duplicate_of:benign (229)
+benign (281),duplicate_of:benign (214)
+benign (282),duplicate_of:benign (204)
+benign (285),duplicate_of:benign (284)
+benign (287),duplicate_of:benign (232)
+benign (288),duplicate_of:benign (242)
+benign (289),duplicate_of:benign (203)
+benign (290),duplicate_of:benign (200)
+benign (291),duplicate_of:benign (208)
+benign (292),objection:axilla
+benign (293),objection:axilla
+benign (294),objection:axilla
+benign (295),duplicate_of:benign (231)
+benign (296),objection:axilla
+benign (297),duplicate_of:benign (209)
+benign (298),objection:axilla
+benign (299),objection:axilla
+benign (300),duplicate_of:benign (238)
+benign (301),duplicate_of:benign (202)
+benign (302),duplicate_of:benign (201)
+benign (303),duplicate_of:benign (206)
+benign (304),duplicate_of:benign (224)
+benign (305),duplicate_of:benign (245)
+benign (306),objection:axilla
+benign (318),duplicate_of:benign (1)
+benign (319),duplicate_of:benign (2)
+benign (320),duplicate_of:benign (3)
+benign (321),duplicate_of:benign (4)
+benign (322),duplicate_of:benign (5)
+benign (323),doppler
+benign (324),duplicate_of:benign (7)
+benign (325),duplicate_of:benign (8)
+benign (326),duplicate_of:benign (9)
+benign (327),duplicate_of:benign (10)
+benign (328),duplicate_of:benign (11)
+benign (329),duplicate_of:benign (12)
+benign (330),doppler
+benign (331),duplicate_of:benign (14)
+benign (332),duplicate_of:benign (15)
+benign (333),objection:multiclass
+benign (399),objection:multiclass
+benign (406),objection:multiclass
+benign (411),duplicate_of:benign (395)
+benign (412),duplicate_of:benign (400)
+benign (413),duplicate_of:benign (396)
+benign (415),duplicate_of:benign (404)
+benign (419),duplicate_of:benign (307)
+benign (42),objection:multiclass
+benign (421),duplicate_of:benign (312)
+benign (422),duplicate_of:benign (309)
+benign (423),duplicate_of:benign (310)
+benign (424),duplicate_of:benign (308)
+benign (425),duplicate_of:benign (17)
+benign (426),duplicate_of:benign (316)
+benign (433),objection:multiclass
+benign (437),objection:multiclass
+benign (6),doppler
+benign (85),objection:multiclass
+benign (94),duplicate_of:benign (61)
+benign (99),duplicate_of:benign (65)
+malignant (107),duplicate_of:malignant (106)
+malignant (108),objection:axilla
+malignant (109),objection:axilla
+malignant (11),objection:axilla
+malignant (110),objection:axilla
+malignant (111),duplicate_of:malignant (15)
+malignant (112),duplicate_of:malignant (10)
+malignant (113),objection:axilla
+malignant (114),duplicate_of:malignant (14)
+malignant (116),duplicate_of:malignant (18)
+malignant (119),duplicate_of:malignant (118)
+malignant (12),objection:axilla
+malignant (123),duplicate_of:malignant (14)
+malignant (129),duplicate_of:malignant (128)
+malignant (13),objection:axilla
+malignant (145),objection:multiclass
+malignant (148),objection:axilla
+malignant (149),objection:axilla
+malignant (167),objection:axilla
+malignant (173),objection:needle
+malignant (174),objection:needle
+malignant (180),objection:axilla
+malignant (190),objection:needle
+malignant (196),doppler
+malignant (200),objection:axilla
+malignant (27),objection:axilla
+malignant (28),objection:axilla
+malignant (42),duplicate_of:malignant (39)
+malignant (5),duplicate_of:malignant (4)
+malignant (51),objection:multiclass
+malignant (52),objection:multiclass
+malignant (6),duplicate_of:malignant (4)
+malignant (61),objection:axilla
+malignant (66),duplicate_of:malignant (65)
+malignant (69),objection:needle
+malignant (7),duplicate_of:malignant (4)
+malignant (70),objection:needle
+malignant (77),objection:multiclass
+malignant (78),objection:multiclass
+malignant (8),duplicate_of:malignant (4)
+malignant (81),duplicate_of:malignant (80)
+malignant (86),duplicate_of:malignant (85)
+malignant (88),duplicate_of:malignant (17)
+malignant (9),duplicate_of:malignant (4)
+malignant (92),duplicate_of:malignant (34)
+malignant (93),objection:multiclass
+malignant (94),objection:multiclass
+malignant (96),duplicate_of:malignant (95)
+malignant (97),duplicate_of:malignant (95)
+malignant (99),duplicate_of:malignant (98)
+normal (1),normal
+normal (10),normal
+normal (100),normal
+normal (101),normal
+normal (102),normal
+normal (103),normal
+normal (104),normal
+normal (105),normal
+normal (106),normal
+normal (107),normal
+normal (108),normal
+normal (109),normal
+normal (11),normal
+normal (110),normal
+normal (111),normal
+normal (112),normal
+normal (113),normal
+normal (114),normal
+normal (115),normal
+normal (116),normal
+normal (117),normal
+normal (118),normal
+normal (119),normal
+normal (12),normal
+normal (120),normal
+normal (121),normal
+normal (122),normal
+normal (123),normal
+normal (124),normal
+normal (125),normal
+normal (126),normal
+normal (127),normal
+normal (128),normal
+normal (129),normal
+normal (13),normal
+normal (130),normal
+normal (131),normal
+normal (132),normal
+normal (133),normal
+normal (14),normal
+normal (15),normal
+normal (16),normal
+normal (17),normal
+normal (18),normal
+normal (19),normal
+normal (2),normal
+normal (20),normal
+normal (21),normal
+normal (22),normal
+normal (23),normal
+normal (24),normal
+normal (25),normal
+normal (26),normal
+normal (27),normal
+normal (28),normal
+normal (29),normal
+normal (3),normal
+normal (30),normal
+normal (31),normal
+normal (32),normal
+normal (33),normal
+normal (34),normal
+normal (35),normal
+normal (36),normal
+normal (37),normal
+normal (38),normal
+normal (39),normal
+normal (4),normal
+normal (40),normal
+normal (41),normal
+normal (42),normal
+normal (43),normal
+normal (44),normal
+normal (45),normal
+normal (46),normal
+normal (47),normal
+normal (48),normal
+normal (49),normal
+normal (5),normal
+normal (50),normal
+normal (51),normal
+normal (52),normal
+normal (53),normal
+normal (54),normal
+normal (55),normal
+normal (56),normal
+normal (57),normal
+normal (58),normal
+normal (59),normal
+normal (6),normal
+normal (60),normal
+normal (61),normal
+normal (62),normal
+normal (63),normal
+normal (64),normal
+normal (65),normal
+normal (66),normal
+normal (67),normal
+normal (68),normal
+normal (69),normal
+normal (7),normal
+normal (70),normal
+normal (71),normal
+normal (72),normal
+normal (73),normal
+normal (74),normal
+normal (75),normal
+normal (76),normal
+normal (77),normal
+normal (78),normal
+normal (79),normal
+normal (8),normal
+normal (80),normal
+normal (81),normal
+normal (82),normal
+normal (83),normal
+normal (84),normal
+normal (85),normal
+normal (86),normal
+normal (87),normal
+normal (88),normal
+normal (89),normal
+normal (9),normal
+normal (90),normal
+normal (91),normal
+normal (92),normal
+normal (93),normal
+normal (94),normal
+normal (95),normal
+normal (96),normal
+normal (97),normal
+normal (98),normal
+normal (99),normal
