@@ -1,0 +1,75 @@
+{
+ "cohorts": [
+  "busbra",
+  "breast",
+  "busi",
+  "busuclm"
+ ],
+ "regimes": [
+  "whole",
+  "roi"
+ ],
+ "arms": [
+  "H-LIN",
+  "H-MLP",
+  "H-VQC",
+  "H-QK",
+  "H-RBF",
+  "H-FOURIER",
+  "H-FOURIER66",
+  "C-UNENT",
+  "C-SCRAMBLE",
+  "C-SHUFFLE"
+ ],
+ "seeds": [
+  2026,
+  2027,
+  2028,
+  2029,
+  2030,
+  2031,
+  2032,
+  2033,
+  2034,
+  2035
+ ],
+ "refit_epochs": {
+  "roi|C-SCRAMBLE": 59,
+  "roi|C-SHUFFLE": 4,
+  "roi|C-UNENT": 32,
+  "roi|H-MLP": 87,
+  "roi|H-VQC": 42,
+  "whole|C-SCRAMBLE": 13,
+  "whole|C-SHUFFLE": 4,
+  "whole|C-UNENT": 14,
+  "whole|H-MLP": 24,
+  "whole|H-VQC": 20
+ },
+ "lr": {
+  "H-MLP": 0.001,
+  "H-VQC": 0.01,
+  "C-UNENT": 0.01,
+  "C-SCRAMBLE": 0.01,
+  "C-SHUFFLE": 0.01
+ },
+ "batch": 64,
+ "lin_C": 1.0,
+ "svm_C_grid": [
+  0.1,
+  1.0,
+  10.0
+ ],
+ "rbf_gamma_grid": [
+  "scale",
+  0.01,
+  0.1,
+  1.0
+ ],
+ "qk_bandwidth_grid": [
+  0.1,
+  0.25,
+  0.5,
+  1.0
+ ],
+ "n_pca": 8
+}
